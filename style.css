@@ -1,0 +1,303 @@
+
+/* =================================
+   GUTTSVERIMO - CINEMATIC DESIGN
+================================= */
+
+
+/* 1. GLOBAL SETTINGS */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background: #090710;
+    color: white;
+    font-family: Arial, sans-serif;
+}
+
+
+/* 2. NAVIGATION BAR */
+
+.navbar {
+    width: 100%;
+    min-height: 75px;
+    padding: 15px 5%;
+    background: #100c1b;
+
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+
+    border-bottom: 1px solid #292035;
+}
+
+.logo {
+    font-size: 23px;
+    font-weight: bold;
+    letter-spacing: 2px;
+    color: white;
+}
+
+.logo span {
+    color: #a855f7;
+}
+
+nav {
+    display: flex;
+    gap: 25px;
+}
+
+nav a {
+    color: #bbb;
+    text-decoration: none;
+    font-size: 14px;
+    transition: 0.3s;
+}
+
+nav a:hover {
+    color: #c084fc;
+}
+
+
+/* 3. SEARCH BOX */
+
+.search input {
+    background: #21192e;
+    border: 1px solid #49315e;
+    padding: 11px 15px;
+    border-radius: 25px;
+    color: white;
+    outline: none;
+    width: 180px;
+}
+
+.search input::placeholder {
+    color: #aaa;
+}
+
+
+/* 4. HERO SECTION */
+
+.hero {
+    min-height: 480px;
+    padding: 80px 7%;
+
+    display: flex;
+    align-items: center;
+
+    background:
+        linear-gradient(
+            90deg,
+            #090710 5%,
+            rgba(9,7,16,0.9) 45%,
+            rgba(9,7,16,0.2) 100%
+        ),
+        linear-gradient(
+            0deg,
+            #090710,
+            transparent 50%
+        ),
+        linear-gradient(
+            135deg,
+            #261044,
+            #120d20,
+            #090710
+        );
+
+    border-bottom: 1px solid #251536;
+}
+
+.hero-content {
+    max-width: 550px;
+}
+
+.tag {
+    color: #c084fc;
+    font-size: 12px;
+    font-weight: bold;
+    letter-spacing: 3px;
+    margin-bottom: 20px;
+}
+
+.hero h1 {
+    font-size: 55px;
+    line-height: 1.1;
+    color: white;
+    text-align: left;
+    margin: 0;
+    letter-spacing: 1px;
+    text-shadow: 0 0 25px rgba(168,85,247,0.4);
+}
+
+.description {
+    color: #b9b3c5;
+    font-size: 16px;
+    line-height: 1.8;
+    margin-top: 20px;
+    max-width: 420px;
+}
+
+
+/* 5. HERO BUTTONS */
+
+.hero-buttons {
+    display: flex;
+    gap: 15px;
+    margin-top: 30px;
+}
+
+.watch-btn,
+.info-btn {
+    padding: 14px 24px;
+    border-radius: 7px;
+    font-weight: bold;
+    cursor: pointer;
+    border: none;
+}
+
+.watch-btn {
+    background: #9333ea;
+    color: white;
+    box-shadow: 0 0 20px rgba(147,51,234,0.4);
+}
+
+.info-btn {
+    background: #282132;
+    color: white;
+    border: 1px solid #60417e;
+}
+
+.watch-btn:hover,
+.info-btn:hover {
+    transform: scale(1.05);
+}
+
+
+/* 6. ANIME SECTION */
+
+.anime-section {
+    padding: 45px 5%;
+}
+
+.anime-section h2 {
+    font-size: 25px;
+    margin-bottom: 25px;
+    border-left: 4px solid #a855f7;
+    padding-left: 12px;
+}
+
+
+/* 7. ANIME GRID */
+
+.anime-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 20px;
+}
+
+.anime-card {
+    background: #151020;
+    border-radius: 10px;
+    overflow: hidden;
+    border: 1px solid #292035;
+    transition: 0.3s;
+}
+
+.anime-card:hover {
+    transform: translateY(-7px);
+    border-color: #a855f7;
+    box-shadow: 0 0 20px rgba(168,85,247,0.2);
+}
+
+.poster {
+    width: 100%;
+    height: 210px;
+}
+
+.poster-one {
+    background: linear-gradient(135deg, #641b38, #160d22);
+}
+
+.poster-two {
+    background: linear-gradient(135deg, #251a70, #a13a83);
+}
+
+.poster-three {
+    background: linear-gradient(135deg, #b04424, #25102d);
+}
+
+.poster-four {
+    background: linear-gradient(135deg, #075c78, #241047);
+}
+
+.anime-card h3 {
+    font-size: 15px;
+    padding: 12px 10px 5px;
+}
+
+.anime-card p {
+    color: #999;
+    font-size: 12px;
+    padding: 0 10px 15px;
+}
+
+
+/* 8. MOBILE RESPONSIVE DESIGN */
+
+@media (max-width: 700px) {
+
+    .navbar {
+        flex-wrap: wrap;
+        padding: 15px 4%;
+    }
+
+    .logo {
+        font-size: 20px;
+    }
+
+    nav {
+        order: 3;
+        width: 100%;
+        justify-content: space-between;
+        gap: 10px;
+    }
+
+    nav a {
+        font-size: 12px;
+    }
+
+    .search input {
+        width: 135px;
+    }
+
+    .hero {
+        min-height: 420px;
+        padding: 55px 6%;
+    }
+
+    .hero h1 {
+        font-size: 38px;
+    }
+
+    .description {
+        font-size: 14px;
+    }
+
+    .anime-section {
+        padding: 35px 4%;
+    }
+
+    .anime-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 12px;
+    }
+
+    .poster {
+        height: 180px;
+    }
+
+}

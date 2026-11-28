@@ -1,0 +1,311 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>GUTTSVERIMO | Admin Login</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background: #08070d;
+            color: white;
+            font-family: Arial, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .admin-login {
+            width: 100%;
+            max-width: 400px;
+            background: #15121f;
+            border: 1px solid #39265a;
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: 0 0 35px #6d28d933;
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 10px;
+            font-size: 28px;
+        }
+
+        h1 span {
+            color: #a855f7;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #aaa;
+            margin-bottom: 25px;
+        }
+
+        input {
+            display: block;
+            width: 100%;
+            padding: 14px;
+            margin-bottom: 15px;
+            background: #090811;
+            border: 1px solid #49366a;
+            border-radius: 8px;
+            color: white;
+            font-size: 15px;
+            outline: none;
+        }
+
+        input:focus {
+            border-color: #a855f7;
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            background: #8b35df;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        #login-message {
+            margin-top: 18px;
+            text-align: center;
+            font-size: 14px;
+            line-height: 1.5;
+            overflow-wrap: anywhere;
+        }
+    </style>
+</head>
+
+<body>
+
+    <main class="admin-login">
+
+        <h1>GUTTS<span>VERIMO</span></h1>
+
+        <p class="subtitle">ADMIN CONTROL PANEL</p>
+
+        <form id="admin-login-form">
+
+            <input
+                type="email"
+                id="admin-email"
+                placeholder="Admin Email"
+                autocomplete="username"
+                required
+            >
+
+            <input
+                type="password"
+                id="admin-password"
+                placeholder="Admin Password"
+                autocomplete="current-password"
+                required
+            >
+
+            <button type="submit" id="login-button">
+                LOGIN AS ADMIN
+            </button>
+
+        </form>
+
+        <div id="login-message" role="status" aria-live="polite"></div>
+
+    </main>
+
+    <!-- SUPABASE LIBRARY -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <!-- GUTTSVERIMO ADMIN LOGIN -->
+    <script>
+
+        (function () {
+
+            const SUPABASE_URL =
+                "https://keiyltsfxuonsoafppav.supabase.co";
+
+            const SUPABASE_KEY =
+                "sb_publishable_GlfwqXRY3Ku6_MXoI9_epg_QbL9aKBH";
+
+            const form =
+                document.getElementById("admin-login-form");
+
+            const emailInput =
+                document.getElementById("admin-email");
+
+            const passwordInput =
+                document.getElementById("admin-password");
+
+            const button =
+                document.getElementById("login-button");
+
+            const message =
+                document.getElementById("login-message");
+
+            function showMessage(text, color) {
+                message.textContent = text;
+                message.style.color = color;
+            }
+
+            if (!window.supabase) {
+                showMessage(
+                    "Supabase library failed to load. Refresh the page.",
+                    "#ff5555"
+                );
+                return;
+            }
+
+            const db = window.supabase.createClient(
+                SUPABASE_URL,
+                SUPABASE_KEY
+            );
+
+            form.addEventListener("submit", async function (event) {
+
+                event.preventDefault();
+                event.stopPropagation();
+
+                const email = emailInput.value.trim();
+                const password = passwordInput.value;
+
+                if (!email || !password) {
+                    showMessage(
+                        "Please enter email and password.",
+                        "#ff5555"
+                    );
+                    return;
+                }
+
+                button.disabled = true;
+                button.textContent = "CHECKING...";
+
+                showMessage(
+                    "Connecting to Supabase...",
+                    "#aaaaaa"
+                );
+
+                let authenticated = false;
+
+                try {
+
+                    // STEP 1: AUTHENTICATION
+
+                    const { data, error } =
+                        await db.auth.signInWithPassword({
+                            email: email,
+                            password: password
+                        });
+
+                    if (error) {
+                        throw error;
+                    }
+
+                    if (!data.user) {
+                        throw new Error("User authentication failed.");
+                    }
+
+                    authenticated = true;
+
+                    console.log(
+                        "GUTTSVERIMO USER AUTHENTICATED:",
+                        data.user.id
+                    );
+
+                    showMessage(
+                        "Checking admin permission...",
+                        "#aaaaaa"
+                    );
+
+                    // STEP 2: ADMIN VERIFICATION
+
+                    const {
+                        data: isAdmin,
+                        error: adminError
+                    } = await db.rpc("is_admin");
+
+                    if (adminError) {
+                        throw new Error(
+                            "Admin verification failed: " +
+                            adminError.message
+                        );
+                    }
+
+                    if (isAdmin !== true) {
+                        throw new Error(
+                            "This account is not an authorized admin."
+                        );
+                    }
+
+                    // STEP 3: SUCCESS
+
+                    console.log("GUTTSVERIMO ADMIN LOGIN SUCCESS!");
+
+                    showMessage(
+                        "LOGIN SUCCESSFUL! Opening dashboard...",
+                        "#4ade80"
+                    );
+
+                    button.textContent = "LOGIN SUCCESSFUL";
+
+                    // Keep the Supabase session active.
+                    // Open dashboard after successful verification.
+
+                    window.location.href = "./dashboard.html";
+
+                } catch (error) {
+
+                    console.error(
+                        "GUTTSVERIMO LOGIN ERROR:",
+                        error
+                    );
+
+                    // Sign out if authentication succeeded
+                    // but admin verification failed.
+
+                    if (authenticated) {
+                        try {
+                            await db.auth.signOut();
+                        } catch (signOutError) {
+                            console.error(signOutError);
+                        }
+                    }
+
+                    showMessage(
+                        error.message || "Something went wrong.",
+                        "#ff5555"
+                    );
+
+                    button.disabled = false;
+                    button.textContent = "LOGIN AS ADMIN";
+
+                }
+
+            });
+
+            console.log("GUTTSVERIMO ADMIN LOGIN READY");
+
+        })();
+
+    </script>
+
+</body>
+</html>
