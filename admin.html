@@ -1,0 +1,148 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>GUTTSVERIMO | Admin Login</title>
+
+    <link rel="stylesheet" href="style.css">
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background: #08070d;
+            color: white;
+            font-family: Arial, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .admin-login {
+            width: 100%;
+            max-width: 400px;
+            background: #15121f;
+            border: 1px solid #39265a;
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: 0 0 35px #6d28d933;
+        }
+
+        .admin-login h1 {
+            text-align: center;
+            margin-bottom: 10px;
+            font-size: 28px;
+        }
+
+        .admin-login h1 span {
+            color: #a855f7;
+        }
+
+        .admin-login p {
+            text-align: center;
+            color: #aaa;
+            margin-bottom: 25px;
+        }
+
+        .admin-login input {
+            display: block;
+            width: 100%;
+            padding: 14px;
+            margin-bottom: 15px;
+            background: #090811;
+            border: 1px solid #49366a;
+            border-radius: 8px;
+            color: white;
+            font-size: 15px;
+            outline: none;
+        }
+
+        .admin-login input:focus {
+            border-color: #a855f7;
+        }
+
+        .admin-login button {
+            width: 100%;
+            padding: 14px;
+            background: #8b35df;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .admin-login button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        #login-message {
+            margin-top: 18px;
+            text-align: center;
+            font-size: 14px;
+            overflow-wrap: anywhere;
+        }
+    </style>
+</head>
+
+<body>
+
+    <main class="admin-login">
+
+        <h1>
+            GUTTS<span>VERIMO</span>
+        </h1>
+
+        <p>ADMIN CONTROL PANEL</p>
+
+        <form id="admin-login-form">
+
+            <input
+                type="email"
+                id="admin-email"
+                placeholder="Admin Email"
+                autocomplete="username"
+                required
+            >
+
+            <input
+                type="password"
+                id="admin-password"
+                placeholder="Admin Password"
+                autocomplete="current-password"
+                required
+            >
+
+            <button type="submit" id="login-button">
+                LOGIN AS ADMIN
+            </button>
+
+        </form>
+
+        <div
+            id="login-message"
+            role="status"
+            aria-live="polite">
+        </div>
+
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <script src="./admin.js?v=3"></script>
+
+</body>
+  </html>
+  
