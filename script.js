@@ -4,7 +4,7 @@
 // ========================================
 
 // Your Supabase Project URL
-const SUPABASE_URL = "https://keiyltsfxuonsoafppav.supabase.co/rest/v1/";
+const SUPABASE_URL = "https://keiyltsfxuonsoafppav.supabase.co";
 
 // Your Supabase Publishable Key
 const SUPABASE_KEY = "sb_publishable_GlfwqXRY3Ku6_MXoI9_epg_QbL9aKBH";
