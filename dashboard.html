@@ -1,242 +1,165 @@
-
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GUTTSVERIMO | Admin Dashboard</title>
+<link rel="stylesheet" href="style.css">
 
-    <title>GUTTSVERIMO | Admin Dashboard</title>
-
-    <link rel="stylesheet" href="style.css">
-
-    <style>
-        body {
-            background: #08070d;
-            color: white;
-            font-family: Arial, sans-serif;
-            padding: 20px;
-        }
-
-        .dashboard {
-            max-width: 850px;
-            margin: auto;
-        }
-
-        .dashboard-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 12px;
-            flex-wrap: wrap;
-            margin-bottom: 30px;
-        }
-
-        .dashboard-header h1 span {
-            color: #a855f7;
-        }
-
-        .panel {
-            background: #15121f;
-            border: 1px solid #39265a;
-            border-radius: 14px;
-            padding: 22px;
-            margin-bottom: 25px;
-        }
-
-        .panel h2 {
-            margin-bottom: 20px;
-        }
-
-        .panel input,
-        .panel textarea {
-            width: 100%;
-            padding: 14px;
-            margin-bottom: 15px;
-            background: #090811;
-            border: 1px solid #49366a;
-            border-radius: 8px;
-            color: white;
-            font-size: 15px;
-        }
-
-        .panel textarea {
-            min-height: 110px;
-            resize: vertical;
-        }
-
-        .panel input[type="file"] {
-            padding: 10px;
-        }
-
-        .panel button,
-        .logout-btn {
-            padding: 13px 20px;
-            background: #8b35df;
-            color: white;
-            border: none;
-            border-radius: 8px;
-            font-weight: bold;
-            cursor: pointer;
-        }
-
-        .logout-btn {
-            background: #372344;
-        }
-
-        .panel button:disabled {
-            opacity: 0.6;
-        }
-
-        #poster-preview {
-            display: none;
-            width: 140px;
-            aspect-ratio: 2 / 3;
-            object-fit: cover;
-            border-radius: 8px;
-            margin-bottom: 15px;
-        }
-
-        .anime-item {
-            display: flex;
-            align-items: center;
-            gap: 15px;
-            padding: 12px 0;
-            border-bottom: 1px solid #352a45;
-        }
-
-        .anime-item img {
-            width: 65px;
-            height: 90px;
-            object-fit: cover;
-            border-radius: 6px;
-        }
-
-        .anime-item h3 {
-            font-size: 16px;
-        }
-
-        .anime-item p {
-            color: #aaa;
-            font-size: 13px;
-            margin-top: 5px;
-        }
-
-        .anime-item button {
-            margin-left: auto;
-            background: #b42335;
-            padding: 9px 12px;
-        }
-
-        #dashboard-message {
-            margin-top: 15px;
-            font-size: 14px;
-        }
-
-        @media (max-width: 500px) {
-            .panel {
-                padding: 16px;
-            }
-        }
-    </style>
-
+<style>
+*{box-sizing:border-box}
+body{
+background:#08070d;color:white;
+font-family:Arial,sans-serif;padding:20px
+}
+.dashboard{max-width:950px;margin:auto}
+.dashboard-header{
+display:flex;justify-content:space-between;
+align-items:center;gap:12px;flex-wrap:wrap;
+margin-bottom:25px
+}
+.dashboard-header h1 span{color:#a855f7}
+.panel{
+background:#15121f;border:1px solid #39265a;
+border-radius:14px;padding:22px;margin-bottom:22px
+}
+.panel h2{margin-bottom:18px}
+.panel input,.panel textarea,.panel select{
+width:100%;padding:13px;margin-bottom:14px;
+background:#090811;border:1px solid #49366a;
+border-radius:8px;color:white;font-size:15px
+}
+.panel textarea{min-height:90px;resize:vertical}
+.panel select option{background:#15121f}
+.panel button,.logout-btn{
+padding:12px 18px;background:#8b35df;
+color:white;border:0;border-radius:8px;
+font-weight:bold;cursor:pointer
+}
+.logout-btn{background:#372344}
+button:disabled{opacity:.5}
+#poster-preview{
+display:none;width:120px;aspect-ratio:2/3;
+object-fit:cover;border-radius:8px;margin-bottom:14px
+}
+.item{
+display:flex;align-items:center;gap:12px;
+padding:12px 0;border-bottom:1px solid #352a45;
+flex-wrap:wrap
+}
+.item img{
+width:55px;height:75px;object-fit:cover;
+border-radius:6px
+}
+.item-details{flex:1;min-width:130px}
+.item-details p{color:#aaa;font-size:13px;margin-top:5px}
+.delete-btn{background:#b42335!important}
+.message{margin-top:12px;font-size:14px}
+.section-note{color:#aaa;font-size:13px;margin:-8px 0 16px}
+@media(max-width:500px){
+body{padding:12px}
+.panel{padding:16px}
+}
+</style>
 </head>
 
 <body>
+<main class="dashboard">
 
-    <main class="dashboard">
+<header class="dashboard-header">
+<h1>GUTTS<span>VERIMO</span></h1>
+<button class="logout-btn" id="logout-btn">LOGOUT</button>
+</header>
 
-        <header class="dashboard-header">
+<!-- ANIME MANAGEMENT -->
+<section class="panel">
+<h2>＋ Add New Anime</h2>
 
-            <h1>GUTTS<span>VERIMO</span></h1>
+<form id="anime-form">
+<input type="text" id="anime-title" placeholder="Anime Title" required>
 
-            <button class="logout-btn" id="logout-btn">
-                LOGOUT
-            </button>
+<textarea id="anime-description" placeholder="Anime Description" required></textarea>
 
-        </header>
+<input type="text" id="anime-genres" placeholder="Genres (Action, Fantasy, Adventure)">
 
+<input type="number" id="anime-year" placeholder="Release Year" min="1900" max="2100">
 
-        <!-- ADD ANIME -->
+<label>Select Anime Poster</label>
+<input type="file" id="anime-poster" accept="image/jpeg,image/png,image/webp" required>
 
-        <section class="panel">
+<img id="poster-preview" alt="Poster Preview">
 
-            <h2>＋ Add New Anime</h2>
+<button type="submit" id="upload-btn">UPLOAD ANIME</button>
+<div id="dashboard-message" class="message"></div>
+</form>
+</section>
 
-            <form id="anime-form">
+<section class="panel">
+<h2>Manage Anime</h2>
+<div id="anime-list">Loading anime...</div>
+</section>
 
-                <input
-                    type="text"
-                    id="anime-title"
-                    placeholder="Anime Title"
-                    required
-                >
+<!-- SEASON MANAGEMENT -->
+<section class="panel">
+<h2>＋ Add New Season</h2>
+<p class="section-note">Select an anime and create its season.</p>
 
-                <textarea
-                    id="anime-description"
-                    placeholder="Anime Description"
-                    required
-                ></textarea>
+<form id="season-form">
+<select id="season-anime-select" required>
+<option value="">Select Anime</option>
+</select>
 
-                <input
-                    type="text"
-                    id="anime-genres"
-                    placeholder="Genres (Action, Fantasy, Adventure)"
-                >
+<input type="number" id="season-number" placeholder="Season Number (e.g. 1)" min="1" required>
 
-                <input
-                    type="number"
-                    id="anime-year"
-                    placeholder="Release Year"
-                    min="1900"
-                    max="2100"
-                >
+<input type="text" id="season-title" placeholder="Season Name (e.g. Season 1)">
 
-                <label for="anime-poster">
-                    Select Anime Poster
-                </label>
+<button type="submit" id="season-upload-btn">ADD SEASON</button>
+<div id="season-message" class="message"></div>
+</form>
+</section>
 
-                <input
-                    type="file"
-                    id="anime-poster"
-                    accept="image/jpeg,image/png,image/webp"
-                    required
-                >
+<section class="panel">
+<h2>Manage Seasons</h2>
+<div id="seasons-list">Loading seasons...</div>
+</section>
 
-                <img id="poster-preview" alt="Poster Preview">
+<!-- EPISODE MANAGEMENT -->
+<section class="panel">
+<h2>＋ Add New Episode</h2>
+<p class="section-note">Select a season and enter episode details.</p>
 
-                <button type="submit" id="upload-btn">
-                    UPLOAD ANIME
-                </button>
+<form id="episode-form">
 
-                <div id="dashboard-message"></div>
+<select id="episode-season-select" required>
+<option value="">Select Season</option>
+</select>
 
-            </form>
+<input type="number" id="episode-number" placeholder="Episode Number (e.g. 1)" min="1" required>
 
-        </section>
+<input type="text" id="episode-title" placeholder="Episode Name" required>
 
+<textarea id="episode-description" placeholder="Episode Description"></textarea>
 
-        <!-- ANIME LIST -->
+<input type="url" id="episode-thumbnail" placeholder="Episode Thumbnail URL">
 
-        <section class="panel">
+<input type="url" id="episode-video" placeholder="Episode Video URL" required>
 
-            <h2>Uploaded Anime</h2>
+<button type="submit" id="episode-upload-btn">ADD EPISODE</button>
+<div id="episode-message" class="message"></div>
 
-            <div id="anime-list">
-                Loading anime...
-            </div>
+</form>
+</section>
 
-        </section>
+<section class="panel">
+<h2>Manage Episodes</h2>
+<div id="episodes-list">Loading episodes...</div>
+</section>
 
-    </main>
+</main>
 
-
-    <!-- SUPABASE -->
-
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
-    <script src="dashboard.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="dashboard.js?v=4"></script>
 
 </body>
-
-</html>
+    </html>
+    
