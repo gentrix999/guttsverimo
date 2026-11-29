@@ -1,31 +1,54 @@
 
 // ========================================
-// GUTTSVERIMO - ADMIN DASHBOARD
+// GUTTSVERIMO - COMPLETE ADMIN DASHBOARD
 // ========================================
-
-// SUPABASE CONFIGURATION
 
 const SUPABASE_URL = "https://keiyltsfxuonsoafppav.supabase.co";
-
 const SUPABASE_KEY = "sb_publishable_GlfwqXRY3Ku6_MXoI9_epg_QbL9aKBH";
 
-const db = window.supabase.createClient(
-    SUPABASE_URL,
-    SUPABASE_KEY
-);
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+// ========================================
+// ELEMENTS
+// ========================================
+
+const $ = id => document.getElementById(id);
+
+const animeForm = $("anime-form");
+const animeList = $("anime-list");
+const message = $("dashboard-message");
+const uploadButton = $("upload-btn");
+const posterInput = $("anime-poster");
+const posterPreview = $("poster-preview");
+const logoutButton = $("logout-btn");
+
+const seasonForm = $("season-form");
+const seasonAnimeSelect = $("season-anime-select");
+const seasonNumber = $("season-number");
+const seasonTitle = $("season-title");
+const seasonMessage = $("season-message");
+
+const episodeForm = $("episode-form");
+const episodeSeasonSelect = $("episode-season-select");
+const episodeNumber = $("episode-number");
+const episodeTitle = $("episode-title");
+const episodeDescription = $("episode-description");
+const episodeThumbnail = $("episode-thumbnail");
+const episodeVideo = $("episode-video");
+const episodeMessage = $("episode-message");
+
+const seasonsList = $("seasons-list");
+const episodesList = $("episodes-list");
 
 
 // ========================================
-// HTML ELEMENTS
+// MESSAGES
 // ========================================
 
-const animeForm = document.getElementById("anime-form");
-const animeList = document.getElementById("anime-list");
-const message = document.getElementById("dashboard-message");
-const uploadButton = document.getElementById("upload-btn");
-const posterInput = document.getElementById("anime-poster");
-const posterPreview = document.getElementById("poster-preview");
-const logoutButton = document.getElementById("logout-btn");
+function showMessage(element, text, success = false) {
+    element.textContent = text;
+    element.style.color = success ? "#4ade80" : "#ff5555";
+}
 
 
 // ========================================
@@ -33,39 +56,28 @@ const logoutButton = document.getElementById("logout-btn");
 // ========================================
 
 async function checkAdmin() {
-
     try {
+        const { data, error } = await db.auth.getSession();
 
-        const { data: sessionData, error: sessionError } =
-            await db.auth.getSession();
-
-        if (sessionError || !sessionData.session) {
+        if (error || !data.session) {
             window.location.replace("admin.html");
             return false;
         }
 
-        const { data: isAdmin, error } =
+        const { data: isAdmin, error: adminError } =
             await db.rpc("is_admin");
 
-        if (error || isAdmin !== true) {
-
+        if (adminError || isAdmin !== true) {
             await db.auth.signOut();
-
             window.location.replace("admin.html");
-
             return false;
         }
-
-        console.log("Admin access verified!");
 
         return true;
 
     } catch (error) {
-
-        console.error("Admin verification error:", error);
-
+        console.error(error);
         window.location.replace("admin.html");
-
         return false;
     }
 }
@@ -75,8 +87,7 @@ async function checkAdmin() {
 // POSTER PREVIEW
 // ========================================
 
-posterInput.addEventListener("change", function() {
-
+posterInput.addEventListener("change", function () {
     const file = posterInput.files[0];
 
     if (!file) {
@@ -84,39 +95,22 @@ posterInput.addEventListener("change", function() {
         return;
     }
 
-    const allowedTypes = [
-        "image/jpeg",
-        "image/png",
-        "image/webp"
-    ];
-
-    if (!allowedTypes.includes(file.type)) {
-
-        message.textContent = "Use JPG, PNG or WebP images.";
-        message.style.color = "#ff5555";
-
+    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+        showMessage(message, "Use JPG, PNG or WebP images.");
         posterInput.value = "";
         posterPreview.style.display = "none";
-
         return;
     }
 
     if (file.size > 5 * 1024 * 1024) {
-
-        message.textContent = "Image must be smaller than 5 MB.";
-        message.style.color = "#ff5555";
-
+        showMessage(message, "Image must be smaller than 5 MB.");
         posterInput.value = "";
         posterPreview.style.display = "none";
-
         return;
     }
 
     posterPreview.src = URL.createObjectURL(file);
     posterPreview.style.display = "block";
-
-    message.textContent = "";
-
 });
 
 
@@ -124,305 +118,404 @@ posterInput.addEventListener("change", function() {
 // UPLOAD ANIME
 // ========================================
 
-animeForm.addEventListener("submit", async function(event) {
-
+animeForm.addEventListener("submit", async function (event) {
     event.preventDefault();
 
     uploadButton.disabled = true;
     uploadButton.textContent = "UPLOADING...";
 
-    message.textContent = "Please wait...";
-    message.style.color = "#aaaaaa";
-
     let uploadedFilePath = null;
 
     try {
+        if (!(await checkAdmin())) return;
 
-        // VERIFY ADMIN
+        const title = $("anime-title").value.trim();
+        const description = $("anime-description").value.trim();
+        const genresText = $("anime-genres").value.trim();
+        const yearText = $("anime-year").value.trim();
+        const file = posterInput.files[0];
 
-        const allowed = await checkAdmin();
-
-        if (!allowed) {
-            return;
+        if (!title || !description || !file) {
+            throw new Error("Please complete all required fields.");
         }
 
-
-        // GET FORM DATA
-
-        const title =
-            document.getElementById("anime-title").value.trim();
-
-        const description =
-            document.getElementById("anime-description").value.trim();
-
-        const genresText =
-            document.getElementById("anime-genres").value.trim();
-
-        const yearText =
-            document.getElementById("anime-year").value.trim();
-
-        const posterFile = posterInput.files[0];
-
-
-        if (!title || !description) {
-            throw new Error("Please fill all required fields.");
-        }
-
-        if (!posterFile) {
-            throw new Error("Please select an anime poster.");
-        }
-
-
-        // VALIDATE POSTER
-
-        const allowedTypes = [
-            "image/jpeg",
-            "image/png",
-            "image/webp"
-        ];
-
-        if (!allowedTypes.includes(posterFile.type)) {
+        if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
             throw new Error("Use JPG, PNG or WebP images.");
         }
 
-        if (posterFile.size > 5 * 1024 * 1024) {
+        if (file.size > 5 * 1024 * 1024) {
             throw new Error("Poster must be smaller than 5 MB.");
         }
 
-
-        // VALIDATE YEAR
-
         const year = yearText ? Number(yearText) : null;
 
-        if (
-            year !== null &&
-            (!Number.isInteger(year) || year < 1900 || year > 2100)
-        ) {
-            throw new Error("Please enter a valid release year.");
+        if (year !== null && (!Number.isInteger(year) || year < 1900 || year > 2100)) {
+            throw new Error("Enter a valid release year.");
         }
 
-
-        // CREATE UNIQUE FILE NAME
-
-        const extension = posterFile.name.split(".").pop().toLowerCase();
-
-        const safeName = posterFile.name
+        const extension = file.name.split(".").pop().toLowerCase();
+        const safeName = file.name
             .replace(/\.[^/.]+$/, "")
             .replace(/[^a-zA-Z0-9_-]/g, "-");
 
-        const filePath =
-            Date.now() + "-" + safeName + "." + extension;
-
-
-        // UPLOAD POSTER
+        const filePath = Date.now() + "-" + safeName + "." + extension;
 
         const { error: uploadError } = await db.storage
             .from("anime-posters")
-            .upload(filePath, posterFile, {
-                contentType: posterFile.type,
+            .upload(filePath, file, {
+                contentType: file.type,
                 upsert: false
             });
 
-        if (uploadError) {
-            throw uploadError;
-        }
+        if (uploadError) throw uploadError;
 
         uploadedFilePath = filePath;
-
-
-        // GET PUBLIC URL
 
         const { data: posterData } = db.storage
             .from("anime-posters")
             .getPublicUrl(filePath);
 
-
-        // PREPARE GENRES
-
         const genres = genresText
-            ? genresText.split(",")
-                .map(genre => genre.trim())
-                .filter(Boolean)
+            ? genresText.split(",").map(g => g.trim()).filter(Boolean)
             : [];
-
-
-        // PREPARE DATABASE DATA
-
-        const animeData = {
-
-            title: title,
-
-            anime_name: title,
-
-            description: description,
-
-            poster_url: posterData.publicUrl,
-
-            genres: genres,
-
-            release_year: year
-
-        };
-
-
-        // INSERT INTO ANIME TABLE
 
         const { error: insertError } = await db
             .from("anime")
-            .insert([animeData]);
+            .insert([{
+                title,
+                anime_name: title,
+                description,
+                poster_url: posterData.publicUrl,
+                genres,
+                release_year: year
+            }]);
 
-        if (insertError) {
-            throw insertError;
-        }
-
-
-        // SUCCESS
-
-        message.textContent = "Anime uploaded successfully!";
-        message.style.color = "#4ade80";
-
-        animeForm.reset();
-
-        posterPreview.style.display = "none";
-
-        URL.revokeObjectURL(posterPreview.src);
+        if (insertError) throw insertError;
 
         uploadedFilePath = null;
 
-        await loadAnimeList();
+        animeForm.reset();
+        posterPreview.style.display = "none";
 
-    }
+        showMessage(message, "Anime uploaded successfully!", true);
 
-    catch (error) {
+        await loadAll();
 
-        console.error("Upload Error:", error);
+    } catch (error) {
+        console.error("Anime upload error:", error);
 
-        message.textContent = error.message;
-        message.style.color = "#ff5555";
-
-
-        // CLEANUP FAILED UPLOAD
+        showMessage(message, error.message);
 
         if (uploadedFilePath) {
-
-            const { error: cleanupError } = await db.storage
+            await db.storage
                 .from("anime-posters")
                 .remove([uploadedFilePath]);
-
-            if (cleanupError) {
-                console.error("Poster cleanup error:", cleanupError);
-            }
         }
 
-    }
-
-    finally {
-
+    } finally {
         uploadButton.disabled = false;
         uploadButton.textContent = "UPLOAD ANIME";
-
     }
-
 });
 
 
 // ========================================
-// LOAD ANIME LIST
+// LOAD ANIME
 // ========================================
 
-async function loadAnimeList() {
+let animeCache = [];
+let seasonCache = [];
+let episodeCache = [];
 
+async function loadAnimeList() {
     animeList.textContent = "Loading anime...";
 
+    const { data, error } = await db
+        .from("anime")
+        .select("*")
+        .order("id", { ascending: false });
+
+    if (error) throw error;
+
+    animeCache = data || [];
+
+    animeList.replaceChildren();
+    seasonAnimeSelect.replaceChildren();
+    seasonAnimeSelect.add(new Option("Select Anime", ""));
+
+    animeCache.forEach(anime => {
+        const option = new Option(
+            anime.title || anime.anime_name,
+            anime.id
+        );
+
+        seasonAnimeSelect.add(option);
+
+        const item = document.createElement("div");
+        item.className = "item";
+
+        const image = document.createElement("img");
+        image.src = anime.poster_url || "";
+        image.alt = anime.title || "Anime";
+
+        const details = document.createElement("div");
+        details.className = "item-details";
+
+        const heading = document.createElement("h3");
+        heading.textContent = anime.title || anime.anime_name || "Untitled";
+
+        const description = document.createElement("p");
+        description.textContent = Array.isArray(anime.genres)
+            ? anime.genres.join(" • ")
+            : "";
+
+        const button = document.createElement("button");
+        button.className = "delete-btn";
+        button.textContent = "DELETE";
+
+        button.addEventListener("click", () => deleteAnime(anime));
+
+        details.append(heading, description);
+        item.append(image, details, button);
+        animeList.appendChild(item);
+    });
+
+    if (!animeCache.length) {
+        animeList.textContent = "No anime uploaded yet.";
+    }
+}
+
+
+// ========================================
+// ADD SEASON
+// ========================================
+
+seasonForm.addEventListener("submit", async function (event) {
+    event.preventDefault();
+
+    const button = $("season-upload-btn");
+    button.disabled = true;
+    button.textContent = "ADDING...";
+
     try {
+        if (!(await checkAdmin())) return;
 
-        const { data, error } = await db
-            .from("anime")
-            .select("*")
-            .order("id", { ascending: false });
+        const animeId = Number(seasonAnimeSelect.value);
+        const number = Number(seasonNumber.value);
+        const title = seasonTitle.value.trim();
 
-        if (error) {
-            throw error;
+        if (!animeId || !Number.isInteger(number) || number < 1) {
+            throw new Error("Select an anime and enter a valid season number.");
         }
 
-        animeList.replaceChildren();
+        const { error } = await db
+            .from("seasons")
+            .insert([{
+                anime_id: animeId,
+                season_number: number,
+                season_title: title || "Season " + number
+            }]);
 
-        if (!data || data.length === 0) {
+        if (error) throw error;
 
-            animeList.textContent = "No anime uploaded yet.";
+        seasonForm.reset();
 
-            return;
+        showMessage(seasonMessage, "Season added successfully!", true);
+
+        await loadAll();
+
+    } catch (error) {
+        console.error(error);
+        showMessage(seasonMessage, error.message);
+
+    } finally {
+        button.disabled = false;
+        button.textContent = "ADD SEASON";
+    }
+});
+
+
+// ========================================
+// LOAD SEASONS
+// ========================================
+
+async function loadSeasons() {
+    seasonsList.textContent = "Loading seasons...";
+
+    const { data, error } = await db
+        .from("seasons")
+        .select("*, anime(title, anime_name)")
+        .order("anime_id")
+        .order("season_number");
+
+    if (error) throw error;
+
+    seasonCache = data || [];
+
+    seasonsList.replaceChildren();
+    episodeSeasonSelect.replaceChildren();
+    episodeSeasonSelect.add(new Option("Select Season", ""));
+
+    seasonCache.forEach(season => {
+        const animeName = season.anime?.title ||
+            season.anime?.anime_name || "Anime";
+
+        const label = animeName + " - " +
+            (season.season_title || "Season " + season.season_number);
+
+        episodeSeasonSelect.add(
+            new Option(label, season.id)
+        );
+
+        const item = document.createElement("div");
+        item.className = "item";
+
+        const details = document.createElement("div");
+        details.className = "item-details";
+
+        const heading = document.createElement("h3");
+        heading.textContent = label;
+
+        const description = document.createElement("p");
+        description.textContent = "Season ID: " + season.id;
+
+        const button = document.createElement("button");
+        button.className = "delete-btn";
+        button.textContent = "DELETE";
+
+        button.addEventListener("click", () => deleteSeason(season));
+
+        details.append(heading, description);
+        item.append(details, button);
+        seasonsList.appendChild(item);
+    });
+
+    if (!seasonCache.length) {
+        seasonsList.textContent = "No seasons added yet.";
+    }
+}
+
+
+// ========================================
+// ADD EPISODE
+// ========================================
+
+episodeForm.addEventListener("submit", async function (event) {
+    event.preventDefault();
+
+    const button = $("episode-upload-btn");
+    button.disabled = true;
+    button.textContent = "ADDING...";
+
+    try {
+        if (!(await checkAdmin())) return;
+
+        const seasonId = Number(episodeSeasonSelect.value);
+        const number = Number(episodeNumber.value);
+        const title = episodeTitle.value.trim();
+        const description = episodeDescription.value.trim();
+        const thumbnail = episodeThumbnail.value.trim();
+        const video = episodeVideo.value.trim();
+
+        if (!seasonId || !Number.isInteger(number) || number < 1) {
+            throw new Error("Select a season and enter a valid episode number.");
         }
 
+        if (!title || !video) {
+            throw new Error("Episode name and video URL are required.");
+        }
 
-        data.forEach(function(anime) {
+        const { error } = await db
+            .from("episodes")
+            .insert([{
+                season_id: seasonId,
+                episode_number: number,
+                episode_title: title,
+                description: description || null,
+                thumbnail_url: thumbnail || null,
+                video_url: video
+            }]);
 
-            const item = document.createElement("div");
+        if (error) throw error;
 
-            item.className = "anime-item";
+        episodeForm.reset();
+
+        showMessage(episodeMessage, "Episode added successfully!", true);
+
+        await loadEpisodes();
+
+    } catch (error) {
+        console.error(error);
+        showMessage(episodeMessage, error.message);
+
+    } finally {
+        button.disabled = false;
+        button.textContent = "ADD EPISODE";
+    }
+});
 
 
-            // POSTER
+// ========================================
+// LOAD EPISODES
+// ========================================
 
+async function loadEpisodes() {
+    episodesList.textContent = "Loading episodes...";
+
+    const { data, error } = await db
+        .from("episodes")
+        .select("*, seasons(season_number, season_title, anime(title, anime_name))")
+        .order("id", { ascending: false });
+
+    if (error) throw error;
+
+    episodeCache = data || [];
+
+    episodesList.replaceChildren();
+
+    episodeCache.forEach(episode => {
+        const season = episode.seasons;
+        const animeName = season?.anime?.title ||
+            season?.anime?.anime_name || "Anime";
+
+        const seasonName = season?.season_title ||
+            "Season " + (season?.season_number || "");
+
+        const item = document.createElement("div");
+        item.className = "item";
+
+        if (episode.thumbnail_url) {
             const image = document.createElement("img");
-
-            image.src = anime.poster_url || "";
-
-            image.alt = anime.title || "Anime poster";
-
-
-            // DETAILS
-
-            const details = document.createElement("div");
-
-            const heading = document.createElement("h3");
-
-            heading.textContent = anime.title || anime.anime_name || "Untitled";
-
-
-            const description = document.createElement("p");
-
-            description.textContent =
-                anime.genres ? anime.genres.join(" • ") : "";
-
-
-            // DELETE BUTTON
-
-            const deleteButton = document.createElement("button");
-
-            deleteButton.textContent = "DELETE";
-
-            deleteButton.addEventListener("click", function() {
-
-                deleteAnime(anime.id, anime.poster_url);
-
-            });
-
-
-            details.appendChild(heading);
-
-            details.appendChild(description);
-
+            image.src = episode.thumbnail_url;
+            image.alt = episode.episode_title;
             item.appendChild(image);
+        }
 
-            item.appendChild(details);
+        const details = document.createElement("div");
+        details.className = "item-details";
 
-            item.appendChild(deleteButton);
+        const heading = document.createElement("h3");
+        heading.textContent = animeName + " | " + seasonName;
 
-            animeList.appendChild(item);
+        const description = document.createElement("p");
+        description.textContent =
+            "Episode " + episode.episode_number + ": " +
+            episode.episode_title;
 
-        });
+        const button = document.createElement("button");
+        button.className = "delete-btn";
+        button.textContent = "DELETE";
 
+        button.addEventListener("click", () => deleteEpisode(episode.id));
+
+        details.append(heading, description);
+        item.append(details, button);
+        episodesList.appendChild(item);
+    });
+
+    if (!episodeCache.length) {
+        episodesList.textContent = "No episodes added yet.";
     }
-
-    catch (error) {
-
-        console.error("Load Anime Error:", error);
-
-        animeList.textContent = "Error: " + error.message;
-
-    }
-
 }
 
 
@@ -430,88 +523,117 @@ async function loadAnimeList() {
 // DELETE ANIME
 // ========================================
 
-async function deleteAnime(id, posterUrl) {
-
-    const confirmed = window.confirm(
-        "Are you sure you want to delete this anime?"
-    );
-
-    if (!confirmed) return;
+async function deleteAnime(anime) {
+    if (!confirm("Delete this anime and all its seasons and episodes?")) {
+        return;
+    }
 
     try {
-
-        const allowed = await checkAdmin();
-
-        if (!allowed) return;
-
-
-        // DELETE DATABASE RECORD
+        if (!(await checkAdmin())) return;
 
         const { error } = await db
             .from("anime")
             .delete()
+            .eq("id", anime.id);
+
+        if (error) throw error;
+
+        if (anime.poster_url) {
+            const marker = "/storage/v1/object/public/anime-posters/";
+            const position = anime.poster_url.indexOf(marker);
+
+            if (position !== -1) {
+                const path = decodeURIComponent(
+                    anime.poster_url.substring(position + marker.length)
+                );
+
+                const { error: storageError } = await db.storage
+                    .from("anime-posters")
+                    .remove([path]);
+
+                if (storageError) console.error(storageError);
+            }
+        }
+
+        showMessage(message, "Anime and its seasons/episodes deleted!", true);
+
+        await loadAll();
+
+    } catch (error) {
+        showMessage(message, error.message);
+    }
+}
+
+
+// ========================================
+// DELETE SEASON
+// ========================================
+
+async function deleteSeason(season) {
+    if (!confirm("Delete this season and all its episodes?")) return;
+
+    try {
+        if (!(await checkAdmin())) return;
+
+        const { error } = await db
+            .from("seasons")
+            .delete()
+            .eq("id", season.id);
+
+        if (error) throw error;
+
+        showMessage(seasonMessage, "Season deleted successfully!", true);
+
+        await loadAll();
+
+    } catch (error) {
+        showMessage(seasonMessage, error.message);
+    }
+}
+
+
+// ========================================
+// DELETE EPISODE
+// ========================================
+
+async function deleteEpisode(id) {
+    if (!confirm("Delete this episode?")) return;
+
+    try {
+        if (!(await checkAdmin())) return;
+
+        const { error } = await db
+            .from("episodes")
+            .delete()
             .eq("id", id);
 
-        if (error) {
-            throw error;
-        }
+        if (error) throw error;
+
+        showMessage(episodeMessage, "Episode deleted successfully!", true);
+
+        await loadEpisodes();
+
+    } catch (error) {
+        showMessage(episodeMessage, error.message);
+    }
+}
 
 
-        // DELETE POSTER FROM STORAGE
+// ========================================
+// LOAD EVERYTHING
+// ========================================
 
-        if (posterUrl) {
-
-            try {
-
-                const marker =
-                    "/storage/v1/object/public/anime-posters/";
-
-                const position = posterUrl.indexOf(marker);
-
-                if (position !== -1) {
-
-                    const filePath = decodeURIComponent(
-                        posterUrl.substring(position + marker.length)
-                    );
-
-                    const { error: storageError } = await db.storage
-                        .from("anime-posters")
-                        .remove([filePath]);
-
-                    if (storageError) {
-                        console.error("Poster deletion error:", storageError);
-                    }
-                }
-
-            }
-
-            catch (storageError) {
-
-                console.error("Storage error:", storageError);
-
-            }
-
-        }
-
-
-        // SUCCESS
-
-        message.textContent = "Anime deleted successfully!";
-        message.style.color = "#4ade80";
-
+async function loadAll() {
+    try {
         await loadAnimeList();
+        await loadSeasons();
+        await loadEpisodes();
 
+    } catch (error) {
+        console.error("Dashboard loading error:", error);
+
+        showMessage(message, error.message);
     }
-
-    catch (error) {
-
-        console.error("Delete Error:", error);
-
-        message.textContent = error.message;
-        message.style.color = "#ff5555";
-
-    }
-
 }
 
 
@@ -519,53 +641,34 @@ async function deleteAnime(id, posterUrl) {
 // LOGOUT
 // ========================================
 
-logoutButton.addEventListener("click", async function() {
-
+logoutButton.addEventListener("click", async function () {
     logoutButton.disabled = true;
-
     logoutButton.textContent = "LOGGING OUT...";
 
-    try {
+    const { error } = await db.auth.signOut();
 
-        const { error } = await db.auth.signOut();
-
-        if (error) {
-            throw error;
-        }
-
-        window.location.replace("admin.html");
-
-    }
-
-    catch (error) {
-
-        console.error("Logout Error:", error);
-
-        message.textContent = error.message;
-        message.style.color = "#ff5555";
-
+    if (error) {
+        showMessage(message, error.message);
         logoutButton.disabled = false;
         logoutButton.textContent = "LOGOUT";
-
+        return;
     }
 
+    window.location.replace("admin.html");
 });
 
 
 // ========================================
-// INITIALIZE DASHBOARD
+// INITIALIZE
 // ========================================
 
 async function initializeDashboard() {
+    if (!(await checkAdmin())) return;
 
-    const allowed = await checkAdmin();
+    await loadAll();
 
-    if (!allowed) return;
-
-    await loadAnimeList();
-
-    console.log("GUTTSVERIMO Dashboard Ready!");
-
+    console.log("GUTTSVERIMO Complete Dashboard Ready!");
 }
 
 initializeDashboard();
+            
