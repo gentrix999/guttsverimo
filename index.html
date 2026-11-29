@@ -2,599 +2,191 @@
 <html lang="en">
 
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-<title>GUTTSVERIMO | Anime Universe</title>
+    <title>GUTTSVERIMO | Anime Universe</title>
 
-<link rel="stylesheet" href="style.css">
-
-<style>
-* {
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0;
-}
-
-html {
-    scroll-behavior: smooth;
-}
-
-body {
-    background: #08070d;
-    color: #fff;
-    font-family: Arial, sans-serif;
-    overflow-x: hidden;
-}
-
-/* NAVBAR */
-
-.navbar {
-    position: sticky;
-    top: 0;
-    z-index: 1000;
-    width: 100%;
-    min-height: 75px;
-    padding: 15px 5%;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 20px;
-    background: rgba(10, 8, 17, .96);
-    border-bottom: 1px solid #30203f;
-    backdrop-filter: blur(15px);
-}
-
-.logo {
-    font-size: 25px;
-    font-weight: 900;
-    letter-spacing: 1px;
-    white-space: nowrap;
-}
-
-.logo span {
-    color: #a855f7;
-}
-
-.navbar nav {
-    display: flex;
-    gap: 25px;
-}
-
-.navbar nav a {
-    color: #ccc;
-    text-decoration: none;
-    font-size: 14px;
-    transition: .3s;
-}
-
-.navbar nav a:hover {
-    color: #c084fc;
-}
-
-.search input {
-    width: 190px;
-    padding: 11px 15px;
-    background: #171321;
-    border: 1px solid #49366a;
-    border-radius: 25px;
-    color: white;
-    outline: none;
-}
-
-.search input:focus {
-    border-color: #a855f7;
-}
-
-/* HERO */
-
-.hero {
-    min-height: 510px;
-    display: flex;
-    align-items: center;
-    padding: 65px 8%;
-    position: relative;
-    overflow: hidden;
-
-    background:
-    radial-gradient(ellipse at 80% 50%, #6b21a855, transparent 45%),
-    linear-gradient(110deg, #08070d 15%, #1c1030 65%, #32104c);
-}
-
-.hero::before {
-    content: "";
-    position: absolute;
-    width: 350px;
-    height: 350px;
-    right: 5%;
-    top: 10%;
-    border-radius: 50%;
-    border: 1px solid #c084fc33;
-    box-shadow:
-        0 0 60px #9333ea22,
-        inset 0 0 60px #9333ea22;
-}
-
-.hero-content {
-    position: relative;
-    z-index: 2;
-    max-width: 600px;
-}
-
-.tag {
-    color: #c084fc;
-    font-size: 13px;
-    letter-spacing: 4px;
-    font-weight: bold;
-    margin-bottom: 20px;
-}
-
-.hero h1 {
-    font-size: clamp(42px, 7vw, 76px);
-    line-height: 1.05;
-    font-weight: 900;
-    margin-bottom: 22px;
-}
-
-.hero h1 span {
-    color: #a855f7;
-}
-
-.hero-description {
-    color: #c3b9ce;
-    font-size: 16px;
-    line-height: 1.8;
-    max-width: 450px;
-    margin-bottom: 28px;
-}
-
-.hero-buttons {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 14px;
-}
-
-.hero-buttons a {
-    display: inline-block;
-    padding: 14px 25px;
-    border-radius: 7px;
-    font-size: 13px;
-    font-weight: bold;
-    text-decoration: none;
-    transition: .3s;
-}
-
-.watch-btn {
-    background: #9333ea;
-    color: white;
-}
-
-.watch-btn:hover {
-    background: #a855f7;
-    transform: translateY(-3px);
-}
-
-.info-btn {
-    border: 1px solid #a855f7;
-    color: white;
-    background: #ffffff08;
-}
-
-.info-btn:hover {
-    background: #a855f733;
-}
-
-/* FEATURES */
-
-.features {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 15px;
-    padding: 25px 5%;
-    background: #100d18;
-}
-
-.feature {
-    text-align: center;
-    padding: 18px 10px;
-    background: #171321;
-    border: 1px solid #30203f;
-    border-radius: 10px;
-}
-
-.feature strong {
-    display: block;
-    color: #c084fc;
-    font-size: 16px;
-    margin-bottom: 7px;
-}
-
-.feature p {
-    font-size: 12px;
-    color: #aaa;
-}
-
-/* ANIME SECTIONS */
-
-.anime-section {
-    padding: 45px 5%;
-}
-
-.section-heading {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 15px;
-    margin-bottom: 25px;
-}
-
-.section-heading h2 {
-    font-size: 25px;
-    border-left: 4px solid #a855f7;
-    padding-left: 13px;
-}
-
-.section-heading a {
-    color: #c084fc;
-    text-decoration: none;
-    font-size: 13px;
-}
-
-.anime-grid {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 22px;
-}
-
-.anime-card {
-    min-width: 0;
-    overflow: hidden;
-    background: #15121f;
-    border: 1px solid #30203f;
-    border-radius: 11px;
-    transition: .3s;
-    cursor: pointer;
-}
-
-.anime-card:hover {
-    transform: translateY(-7px);
-    border-color: #a855f7;
-    box-shadow: 0 10px 30px #9333ea22;
-}
-
-.anime-card .poster {
-    display: block;
-    width: 100%;
-    height: 245px;
-    object-fit: cover;
-    background: #21182e;
-}
-
-.anime-card h3 {
-    font-size: 15px;
-    padding: 13px 12px 6px;
-    color: #fff;
-}
-
-.anime-card p {
-    font-size: 12px;
-    padding: 0 12px 14px;
-    color: #aaa;
-}
-
-/* ABOUT */
-
-.about {
-    padding: 50px 8%;
-    text-align: center;
-    background: linear-gradient(120deg, #171021, #100d18);
-    border-top: 1px solid #30203f;
-    border-bottom: 1px solid #30203f;
-}
-
-.about h2 {
-    font-size: 28px;
-    margin-bottom: 15px;
-}
-
-.about h2 span {
-    color: #a855f7;
-}
-
-.about p {
-    color: #aaa;
-    line-height: 1.8;
-    max-width: 650px;
-    margin: auto;
-}
-
-/* FOOTER */
-
-footer {
-    padding: 35px 5%;
-    text-align: center;
-    background: #08070d;
-}
-
-footer h2 {
-    font-size: 24px;
-    margin-bottom: 10px;
-}
-
-footer h2 span {
-    color: #a855f7;
-}
-
-footer p {
-    color: #888;
-    font-size: 13px;
-    margin-top: 8px;
-}
-
-footer a {
-    color: #c084fc;
-    text-decoration: none;
-}
-
-/* RESPONSIVE */
-
-@media(max-width: 850px) {
-    .navbar {
-        flex-wrap: wrap;
-    }
-
-    .navbar nav {
-        order: 3;
-        width: 100%;
-        justify-content: center;
-        gap: 20px;
-    }
-
-    .search input {
-        width: 160px;
-    }
-
-    .anime-grid {
-        grid-template-columns: repeat(3, 1fr);
-    }
-
-    .anime-card .poster {
-        height: 220px;
-    }
-}
-
-@media(max-width: 550px) {
-    .navbar {
-        padding: 14px 4%;
-    }
-
-    .logo {
-        font-size: 21px;
-    }
-
-    .search input {
-        width: 135px;
-        font-size: 12px;
-    }
-
-    .navbar nav {
-        gap: 17px;
-    }
-
-    .navbar nav a {
-        font-size: 12px;
-    }
-
-    .hero {
-        min-height: 420px;
-        padding: 55px 6%;
-    }
-
-    .hero h1 {
-        font-size: 44px;
-    }
-
-    .hero-description {
-        font-size: 14px;
-    }
-
-    .features {
-        gap: 8px;
-        padding: 18px 3%;
-    }
-
-    .feature {
-        padding: 14px 5px;
-    }
-
-    .feature strong {
-        font-size: 12px;
-    }
-
-    .feature p {
-        font-size: 10px;
-    }
-
-    .anime-section {
-        padding: 30px 4%;
-    }
-
-    .section-heading h2 {
-        font-size: 20px;
-    }
-
-    .anime-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 13px;
-    }
-
-    .anime-card .poster {
-        height: 195px;
-    }
-
-    .anime-card h3 {
-        font-size: 13px;
-    }
-
-    .about {
-        padding: 40px 6%;
-    }
-}
-</style>
-
+    <!-- MAIN STYLESHEET -->
+    <link rel="stylesheet" href="style.css">
 </head>
 
 <body>
 
-<!-- NAVIGATION -->
+    <!-- NAVIGATION -->
 
-<header class="navbar">
+    <header class="navbar">
 
-    <div class="logo">
-        GUTTS<span>VERIMO</span>
-    </div>
+        <div class="logo">
+            GUTTS<span>VERIMO</span>
+        </div>
 
-    <nav>
-        <a href="index.html">Home</a>
-        <a href="anime.html">Anime</a>
-        <a href="#trending">Trending</a>
-        <a href="#popular">Popular</a>
-    </nav>
+        <nav>
+            <a href="index.html">Home</a>
+            <a href="anime.html">Anime</a>
+            <a href="#trending">Trending</a>
+            <a href="#popular">Popular</a>
+        </nav>
 
-    <div class="search">
-        <input type="text" placeholder="Search anime...">
-    </div>
+        <div class="search">
+            <input
+                type="text"
+                placeholder="Search anime..."
+                aria-label="Search anime"
+            >
+        </div>
 
-</header>
+    </header>
 
 
-<!-- HERO -->
+    <!-- HERO SECTION -->
 
-<section class="hero">
+    <section class="hero">
 
-    <div class="hero-content">
+        <div class="hero-content">
 
-        <p class="tag">WELCOME TO GUTTSVERIMO</p>
+            <p class="tag">WELCOME TO GUTTSVERIMO</p>
 
-        <h1>
-            ENTER THE<br>
-            <span>ANIME UNIVERSE</span>
-        </h1>
+            <h1>
+                ENTER THE<br>
+                <span>ANIME UNIVERSE</span>
+            </h1>
 
-        <p class="hero-description">
-            Discover legendary anime stories, powerful characters
-            and unforgettable adventures. Your anime journey starts here.
-        </p>
+            <p class="hero-description">
+                Discover legendary anime stories, powerful characters
+                and unforgettable adventures. Your anime journey starts here.
+            </p>
 
-        <div class="hero-buttons">
+            <div class="hero-buttons">
 
-            <a href="anime.html" class="watch-btn">
-                ▶ WATCH ANIME
-            </a>
+                <a href="anime.html" class="watch-btn">
+                    ▶ WATCH ANIME
+                </a>
 
-            <a href="#trending" class="info-btn">
-                EXPLORE ANIME
-            </a>
+                <a href="#trending" class="info-btn">
+                    EXPLORE ANIME
+                </a>
+
+            </div>
 
         </div>
 
-    </div>
-
-</section>
+    </section>
 
 
-<!-- FEATURES -->
+    <!-- FEATURES -->
 
-<section class="features">
+    <section class="features">
 
-    <div class="feature">
-        <strong>ANIME COLLECTION</strong>
-        <p>Discover amazing anime</p>
-    </div>
+        <div class="feature">
 
-    <div class="feature">
-        <strong>SEASONS & EPISODES</strong>
-        <p>Explore every adventure</p>
-    </div>
+            <strong>ANIME COLLECTION</strong>
 
-    <div class="feature">
-        <strong>ANYTIME WATCHING</strong>
-        <p>Your anime world</p>
-    </div>
+            <p>Discover amazing anime</p>
 
-</section>
+        </div>
 
+        <div class="feature">
 
-<!-- TRENDING -->
+            <strong>SEASONS & EPISODES</strong>
 
-<section class="anime-section" id="trending">
+            <p>Explore every adventure</p>
 
-    <div class="section-heading">
-        <h2>Trending Now</h2>
-        <a href="anime.html">Explore →</a>
-    </div>
+        </div>
 
-    <div class="anime-grid" id="trending-grid">
-        <p style="color:#aaa">Loading anime...</p>
-    </div>
+        <div class="feature">
 
-</section>
+            <strong>ANYTIME WATCHING</strong>
+
+            <p>Your anime world</p>
+
+        </div>
+
+    </section>
 
 
-<!-- POPULAR -->
+    <!-- TRENDING ANIME -->
 
-<section class="anime-section" id="popular">
+    <section class="anime-section" id="trending">
 
-    <div class="section-heading">
-        <h2>Popular Anime</h2>
-        <a href="anime.html">Explore →</a>
-    </div>
+        <div class="section-heading">
 
-    <div class="anime-grid" id="popular-grid">
-        <p style="color:#aaa">Loading anime...</p>
-    </div>
+            <h2>Trending Now</h2>
 
-</section>
+            <a href="anime.html">Explore →</a>
 
+        </div>
 
-<!-- ABOUT -->
+        <div class="anime-grid" id="trending-grid">
 
-<section class="about">
+            <p style="color:#aaa">Loading anime...</p>
 
-    <h2>WELCOME TO <span>GUTTSVERIMO</span></h2>
+        </div>
 
-    <p>
-        Your destination for anime entertainment.
-        Explore different worlds, discover new stories
-        and enjoy your favourite anime adventures.
-    </p>
-
-</section>
+    </section>
 
 
-<!-- FOOTER -->
+    <!-- POPULAR ANIME -->
 
-<footer>
+    <section class="anime-section" id="popular">
 
-    <h2>GUTTS<span style="color:#a855f7">VERIMO</span></h2>
+        <div class="section-heading">
 
-    <p>Your Anime. Your World.</p>
+            <h2>Popular Anime</h2>
 
-    <p>© 2026 GUTTSVERIMO. All Rights Reserved.</p>
+            <a href="anime.html">Explore →</a>
 
-    <p><a href="admin.html">Admin Login</a></p>
+        </div>
 
-</footer>
+        <div class="anime-grid" id="popular-grid">
+
+            <p style="color:#aaa">Loading anime...</p>
+
+        </div>
+
+    </section>
 
 
-<!-- SUPABASE -->
+    <!-- ABOUT SECTION -->
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <section class="about">
 
-<!-- EXISTING DATABASE SCRIPT -->
+        <h2>WELCOME TO <span>GUTTSVERIMO</span></h2>
 
-<script src="script.js"></script>
+        <p>
+            Your destination for anime entertainment.
+            Explore different worlds, discover new stories
+            and enjoy your favourite anime adventures.
+        </p>
+
+    </section>
+
+
+    <!-- FOOTER -->
+
+    <footer>
+
+        <h2>GUTTS<span>VERIMO</span></h2>
+
+        <p>Your Anime. Your World.</p>
+
+        <p>© 2026 GUTTSVERIMO. All Rights Reserved.</p>
+
+        <p>
+            <a href="admin.html">Admin Login</a>
+        </p>
+
+    </footer>
+
+
+    <!-- SUPABASE LIBRARY -->
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <!-- EXISTING DATABASE SCRIPT -->
+
+    <script src="script.js"></script>
 
 </body>
-        </html>
-    
+
+</html>
